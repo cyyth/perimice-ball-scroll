@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=PeriMice Ball Scroll
+Comment=Scroll with the trackball of a Perixx PERIMICE-822
+Exec=perimice-ball-scroll
+Icon=io.github.cyyth.PerimiceBallScroll
+Categories=Settings;HardwareSettings;

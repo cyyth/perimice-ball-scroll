@@ -1,0 +1,34 @@
+name: rpm
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    # Build on the oldest supported Fedora: its glibc works on it and every newer release.
+    # Bump when this release reaches end of life.
+    container: registry.fedoraproject.org/fedora:43
+    steps:
+      - run: dnf install -y --setopt=install_weak_deps=False cargo rust gtk4-devel libadwaita-devel rpm-build gh git
+      - uses: actions/checkout@v5
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - name: Build RPM
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          if [ "${GITHUB_REF_TYPE}" = tag ] && [ "${GITHUB_REF_NAME}" != "v$version" ]; then
+            echo "Tag ${GITHUB_REF_NAME} doesn't match Cargo.toml version $version"; exit 1
+          fi
+          rpmbuild -bb packaging/perimice-ball-scroll.spec \
+            --define "_sourcedir $PWD" --define "_rpmdir $PWD/dist" --define "ver $version"
+      - name: Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/x86_64/*.rpm --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

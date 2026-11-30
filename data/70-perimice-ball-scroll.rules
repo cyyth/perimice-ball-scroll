@@ -1,0 +1,6 @@
+# hidraw for the Perixx web configurator (dongle)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="2a7f", ATTRS{idProduct}=="0822", TAG+="uaccess"
+# input devices, over the dongle or Bluetooth
+SUBSYSTEM=="input", ATTRS{id/vendor}=="2a7f", ATTRS{id/product}=="0822", TAG+="uaccess"
+# perixx-scroll creates its virtual mouse through uinput (same rule Steam uses)
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
